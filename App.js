@@ -11,11 +11,45 @@ import {
 } from "react-native-paper";
 import myColors from "./assets/colors.json";
 import myColorsDark from "./assets/colorsDark.json";
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 
 export default function App() {
   const [isSwitchOn, setIsSwitchOn] = useState(false); // variável para controle do darkMode
   const [isLoading, setIsLoading] = useState(false); // variável para controle do loading do button
   const [locations, setLocations] = useState(null); // variável para armazenar as localizações
+
+  const salvarValorModo = async (value) => {
+    try {
+      await AsyncStorage.setItem('@darkMode', value)
+    }
+    catch (e) {
+      // saving error 
+    }
+  }
+  
+  const salvarModo = async (darkMode) => {
+    try {
+      const jsonValue = JSON.stringify(darkMode)
+      await AsyncStorage.setItem('@darkMode', jsonValue)
+    }
+    catch (e) {
+      // saving error 
+    }
+  }
+  
+  const getDarkMode = async () => {
+    try {
+      const value = await AsyncStorage.getItem('@darkMode')
+      if (value !== null) {
+        setIsSwitchOn(value == "False" ? false : true) 
+        // se o value for diferente de null, quer dizer que já havia sido salvo anteriormente. return value; 
+      }
+    }
+    catch (e) {
+      // error reading value 
+    }
+  }
 
   // Carrega tema default da lib RN PAPER com customização das cores. Para customizar o tema, veja:
   // https://callstack.github.io/react-native-paper/docs/guides/theming/#creating-dynamic-theme-colors
@@ -26,7 +60,7 @@ export default function App() {
   });
 
   // load darkMode from AsyncStorage
-  async function loadDarkMode() {}
+  async function loadDarkMode() { }
 
   // darkMode switch event
   async function onToggleSwitch() {
